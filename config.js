@@ -1,6 +1,4 @@
-// ===== CẤU HÌNH DMX L&D =====
-// Dán link "Ứng dụng web" của dự án Apps Script (API) vào giữa hai dấu nháy, link có đuôi /exec
-// Để trống = app chạy chế độ xem thử với dữ liệu mẫu.
+// Cấu hình app DMX L&D – link API Apps Script (/exec)
 window.DMX_CONFIG = {
-  API_URL: ''
+  API_URL: 'https://script.google.com/macros/s/AKfycbwJEn03xr3cQ7P1uiotyTCTzCBWIRzE6grI3uC8T6InyB4se6BE682sRQMr_v_Sp78R/exec'
 };
