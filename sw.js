@@ -1,6 +1,6 @@
 // Service worker DMX L&D: lưu giao diện để mở nhanh và mở được khi mất mạng.
 // Khi cập nhật file trên GitHub, tăng số phiên bản dưới đây.
-const CACHE = 'dmxld-v2';
+const CACHE = 'dmxld-v3';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 

@@ -35,12 +35,12 @@
   body.standalone #installBtn{display:none}
   .offline{background:#fdecea;color:#8a1c12;font-size:12px;padding:6px 18px;border-bottom:1px solid #f5c6c0;display:none}
   .offline.show{display:block}
-  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:.3px;white-space:nowrap}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:.3px;white-space:nowrap;line-height:1}
   .brand .name{color:var(--dmx-blue);font-weight:800;letter-spacing:.4px}
   .brand .logo{cursor:pointer;border-radius:6px;transition:box-shadow .15s}
   .brand .logo:hover{box-shadow:0 0 0 2px rgba(255,255,255,.5)}
   .brand .logo{height:34px;width:34px;object-fit:contain;margin-right:2px}
-  .brand small{font-weight:500;font-size:12px;opacity:.75;margin-left:4px}
+  .brand small{font-size:inherit;font-weight:800;line-height:1;letter-spacing:.4px;text-transform:uppercase;color:#FFD400;margin-left:6px;padding-left:12px;border-left:2px solid rgba(255,255,255,.35)}
   .top .sp{flex:1}
   .top .btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff}
   .top .btn:hover{background:rgba(255,255,255,.2)}
@@ -50,7 +50,7 @@
   .btn.primary:hover{filter:brightness(.96)}
   .btn.danger{color:#b3261e;border-color:#f0c9c6}
   .btn.ok{color:#256029;border-color:#bfe0c3}
-  .loaded{font-size:11px;opacity:.7;white-space:nowrap}
+  .loaded{font-size:11px;opacity:.7;white-space:nowrap;line-height:1;align-self:center}
 
   /* ---------- Thanh công cụ ---------- */
   .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
