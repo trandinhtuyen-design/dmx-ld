@@ -7,13 +7,13 @@
 <meta name="theme-color" content="#1F3864">
 <meta name="description" content="Lịch làm việc team L&amp;D Điện Máy Xanh">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="DMX L&amp;D">
 <script src="config.js"></script>
-<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="icon" type="image/png" href="favicon-32.png?v=17">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/nunito@5/index.min.css">
 <style>
@@ -1163,7 +1163,7 @@ const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master
   {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 /* ---------- Tự cập nhật app khi có bản mới (không cần gỡ cài lại) ---------- */
-const APP_VER = '16';   // tăng cùng số trong version.json mỗi lần cập nhật app
+const APP_VER = '17';   // tăng cùng số trong version.json mỗi lần cập nhật app
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     const check = () => reg.update().catch(()=>{});
