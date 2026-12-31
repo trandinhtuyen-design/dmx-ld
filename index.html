@@ -169,6 +169,22 @@
   .pick.tg span.on{background:var(--tg);border-color:var(--tg)}
   .req{color:#c62828}
   .note{font-size:11px;color:var(--muted)}
+  .mlist{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+  .mrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .mrow .mi{flex:1;min-width:0}
+  .mrow .mn{font-weight:700;font-size:14px}
+  .mrow .me{font-size:12px;color:var(--muted);word-break:break-all}
+  .mrow .me.miss{color:#c62828;font-style:italic}
+  .mrow .ma{display:flex;gap:4px}
+  .mrow .ma button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer}
+  .mrow .ma button.del{color:#b3261e;border-color:#f0c9c6}
+  .role{font-size:10px;font-weight:800;letter-spacing:.3px;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:1px;text-transform:uppercase}
+  .role.master{background:#FFD400;color:var(--navy)}
+  .role.admin{background:var(--navy);color:#fff}
+  .abox{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+  .abox h3{margin:0 0 10px;font-size:14px}
+  .chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 10px}
+  .chk input{width:auto}
 
   .fab.hide{transform:translateY(90px);opacity:0;pointer-events:none}
   .login{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#1F3864,#2B4A80);display:none;align-items:center;justify-content:center;padding:20px}
@@ -226,6 +242,7 @@
   <div class="sp"></div>
   <span class="loaded" id="loaded"></span>
   <button class="btn" id="installBtn" title="Cài ứng dụng">📲 <span class="hide-m">Cài ứng dụng</span></button>
+  <button class="btn" id="adminBtn" title="Quản trị thành viên" style="display:none">⚙ <span class="hide-m">Quản Trị</span></button>
   <button class="btn user-btn" id="userBtn" title="Tài khoản"><span id="userInitial">?</span></button>
   <button class="btn" id="reload" title="Tải lại dữ liệu">⟳ <span class="hide-m">Tải lại</span></button>
   <a class="btn hide-m" id="openSheet" target="_blank" rel="noopener">Mở Sheet</a>
@@ -687,6 +704,76 @@ document.addEventListener('click', async e => {
   setToken(''); closeDrawer(); showLogin();
 });
 
+/* ======================= Quản trị thành viên ======================= */
+const ROLE_TXT = {master:'Master', admin:'Quản trị', member:''};
+let ADM = null, admEdit = null;   // admEdit = khóa của người đang sửa ('' = thêm mới)
+function admKey(m){ return m.email || ('ten:' + m.name.toLowerCase()); }
+function admCan(m){
+  if (!ADM) return {edit:false, del:false};
+  const master = ADM.canGrant;
+  if (m.role === 'master') return {edit: master, del: false};
+  if (m.role === 'admin') return {edit: master, del: master && m.email !== ADM.me};
+  return {edit: true, del: m.email !== ADM.me};
+}
+function admRender(){
+  const list = ADM.members.slice().sort((a,b) => ({master:0,admin:1,member:2}[a.role] - {master:0,admin:1,member:2}[b.role]) || a.name.localeCompare(b.name, 'vi'));
+  const cur = admEdit ? ADM.members.find(m => admKey(m) === admEdit) : null;
+  const v = cur || {name:'', email:'', role:'member'};
+  const lockEmail = cur && cur.role === 'master';
+  const form = `<div class="abox"><h3>${cur ? 'Sửa: ' + esc(cur.name) : '＋ Thêm thành viên'}</h3>
+    <form id="admForm" onsubmit="return false">
+      <div class="f"><label>Tên gọi (hiện trên lịch) <span class="req">*</span></label><input name="name" value="${esc(v.name)}" placeholder="VD: Tuyển" maxlength="40"></div>
+      <div class="f"><label>Gmail cá nhân <span class="req">*</span></label><input name="email" type="email" value="${esc(v.email)}" placeholder="ten@gmail.com" ${lockEmail?'readonly':''}></div>
+      ${ADM.canGrant && !lockEmail ? `<label class="chk"><input type="checkbox" name="admin" ${v.role==='admin'?'checked':''}> Cấp quyền <b>Quản trị</b> (được thêm, sửa, xóa thành viên)</label>` : ''}
+      ${cur ? '<p class="note">Đổi tên gọi thì các lịch cũ có tên này cũng được đổi theo.</p>' : ''}
+      <div style="display:flex;gap:8px"><button class="btn primary" id="admSave" type="button">${cur ? 'Lưu thay đổi' : 'Thêm vào team'}</button>
+      ${cur ? '<button class="btn" id="admCancel" type="button">Hủy</button>' : ''}</div>
+    </form></div>`;
+  const rows = list.map(m => { const c = admCan(m), k = esc(admKey(m));
+    return `<div class="mrow"><div class="mi"><div class="mn">${esc(m.name || '(chưa có tên)')}${ROLE_TXT[m.role] ? `<span class="role ${m.role}">${ROLE_TXT[m.role]}</span>` : ''}</div>
+      <div class="me ${m.email?'':'miss'}">${m.email ? esc(m.email) : 'Chưa có Gmail, chưa đăng nhập được'}</div></div>
+      <div class="ma">${c.edit ? `<button data-aedit="${k}">Sửa</button>` : ''}${c.del ? `<button class="del" data-adel="${k}">Xóa</button>` : ''}</div></div>`; }).join('');
+  openDrawer(`<div class="dh"><h2>Quản trị thành viên</h2><button class="x" data-close>✕</button></div>
+    <div class="db">${form}
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b>Danh sách team (${list.length})</b>
+      <span class="note">${ADM.canGrant ? 'Bạn là Master' : 'Bạn có quyền Quản trị'}</span></div>
+      <div class="mlist">${rows}</div>
+      <p class="note" style="margin-top:12px">Chỉ Gmail có trong danh sách mới đăng nhập được app. Xóa Gmail = người đó bị đăng xuất ở lần thao tác tiếp theo. ${ADM.canGrant ? 'Chỉ Master cấp hoặc gỡ được quyền Quản trị.' : 'Người có quyền Quản trị chỉ quản lý được thành viên thường.'}</p>
+    </div>`);
+}
+async function admOpen(){
+  try{ ADM = await call('adminList'); admEdit = null; admRender(); }catch(e){ toast(e.message, true); }
+}
+document.getElementById('adminBtn').onclick = admOpen;
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.aedit !== undefined){ admEdit = t.dataset.aedit; admRender(); document.querySelector('#admForm input[name=name]').focus(); return; }
+  if (t.id === 'admCancel'){ admEdit = null; admRender(); return; }
+  if (t.dataset && t.dataset.adel !== undefined){
+    const m = ADM.members.find(x => admKey(x) === t.dataset.adel); if (!m) return;
+    if (!confirm('Xóa ' + m.name + (m.email ? ' (' + m.email + ')' : '') + ' khỏi team?\n\nNgười này sẽ không đăng nhập được nữa. Lịch cũ có tên ' + m.name + ' vẫn giữ nguyên nhưng không còn gửi lịch về Gmail của họ.')) return;
+    t.disabled = true;
+    try{ const r = await call('adminDelete', admKey(m)); ADM.members = r.members; admEdit = null; admRender(); toast('Đã xóa ' + m.name + '.'); reload(true); }
+    catch(err){ toast(err.message, true); t.disabled = false; }
+    return;
+  }
+  if (t.id === 'admSave'){
+    const f = document.getElementById('admForm');
+    const cur = admEdit ? ADM.members.find(m => admKey(m) === admEdit) : null;
+    const member = {name: f.elements['name'].value.trim(), email: f.elements['email'].value.trim().toLowerCase(),
+      role: f.elements['admin'] ? (f.elements['admin'].checked ? 'admin' : 'member') : (cur ? cur.role : 'member')};
+    if (!member.name){ toast('Nhập tên gọi.', true); return; }
+    if (!/^[^@\s,]+@[^@\s,]+\.[^@\s,]+$/.test(member.email)){ toast('Gmail không hợp lệ.', true); return; }
+    t.disabled = true; t.textContent = 'Đang lưu…';
+    try{
+      const r = await call('adminSave', member, admEdit || '');
+      ADM.members = r.members; admEdit = null; admRender();
+      toast((cur ? 'Đã lưu ' : 'Đã thêm ') + member.name + (r.renamed ? ' · đổi tên trong ' + r.renamed + ' ô lịch' : '') + '.');
+      reload(true);
+    }catch(err){ toast(err.message, true); t.disabled = false; t.textContent = cur ? 'Lưu thay đổi' : 'Thêm vào team'; }
+  }
+});
+
 /* ======================= Logo ======================= */
 const DEFAULT_LOGO = document.getElementById('logo').src;
 function showLogoPanel(){
@@ -756,7 +843,10 @@ const PAYLOAD = {
   setStatus: (row, status, original) => ({row, status, original}),
   setLogo: (dataUrl) => ({dataUrl}),
   requestCode: (email) => ({email}),
-  verifyCode: (email, code) => ({email, code})
+  verifyCode: (email, code) => ({email, code}),
+  adminList: () => ({}),
+  adminSave: (member, orig) => ({member, orig}),
+  adminDelete: (email) => ({email})
 };
 async function call(fn, ...args){
   if (DEMO_MODE) return new Promise((res, rej) => setTimeout(() => { try{ res(DEMO_API[fn](...args)); }catch(err){ rej(err); } }, 250));
@@ -819,6 +909,7 @@ function applyData(keepCursor){
   document.getElementById('openSheet').href = DATA.sheetUrl + '#gid=' + DATA.gid;
   const me = DATA.me || {};
   document.getElementById('userInitial').textContent = (me.name || me.email || '?').trim().split(/\s+/).pop().charAt(0).toUpperCase();
+  document.getElementById('adminBtn').style.display = (me.role === 'master' || me.role === 'admin') ? '' : 'none';
   const sel = document.getElementById('fPerson');
   sel.innerHTML = '<option value="">Tất cả mọi người</option>' + DATA.dm.names.map(n=>`<option ${n===S.person?'selected':''}>${esc(n)}</option>`).join('');
   render();
@@ -925,7 +1016,7 @@ const DEMO = (() => {
       hinhThuc:['Online','Offline'], trangThai:['Đã chốt','Dự kiến','Nháp','Hủy']
     },
     sheetUrl:'#', gid:0,
-    today:'2027-01-05', loadedAt:'mẫu', logoUrl:'', me:{name:'Tuyển', email:'demo@gmail.com'}
+    today:'2027-01-05', loadedAt:'mẫu', logoUrl:'', me:{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master'}
   };
 })();
 const DEMO_API = {
@@ -936,8 +1027,16 @@ const DEMO_API = {
     return {row: ev.row}; },
   setLogo: (url) => { DEMO.logoUrl = url; return {ok:true}; },
   logout: () => ({}),
-  setStatus: (row, st) => { DEMO.events.find(e=>e.row==row).trangThai = st; return {row}; }
+  setStatus: (row, st) => { DEMO.events.find(e=>e.row==row).trangThai = st; return {row}; },
+  adminList: () => ({members: JSON.parse(JSON.stringify(DEMO_MEM)), master:'trandinhtuyen@gmail.com', canGrant:true, me:'trandinhtuyen@gmail.com'}),
+  adminSave: (m, orig) => { const i = orig ? DEMO_MEM.findIndex(x => (x.email || 'ten:'+x.name.toLowerCase()) === orig) : -1;
+    if (DEMO_MEM.some((x,k) => k !== i && x.email === m.email)) throw new Error('Gmail này đã có trong danh sách.');
+    if (i >= 0) DEMO_MEM[i] = Object.assign({}, m, {role: DEMO_MEM[i].role === 'master' ? 'master' : m.role}); else DEMO_MEM.push(m);
+    return {members: JSON.parse(JSON.stringify(DEMO_MEM)), renamed: 0}; },
+  adminDelete: (k) => { const i = DEMO_MEM.findIndex(x => (x.email || 'ten:'+x.name.toLowerCase()) === k); DEMO_MEM.splice(i,1); return {members: JSON.parse(JSON.stringify(DEMO_MEM))}; }
 };
+const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master'}, {name:'Hửu', email:'huungotrung97@gmail.com', role:'admin'},
+  {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('online', () => reload(true));
