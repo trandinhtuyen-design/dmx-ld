@@ -141,8 +141,9 @@
 
   /* ---------- Danh sách ---------- */
   .agenda{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-  .aday h3{margin:0 0 8px;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px}
-  .aday h3.sat{color:var(--sat)} .aday h3.sun{color:var(--sun)}
+  .aday h3{margin:0 0 8px;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:8px;background:#EEF3FA;border:1px solid #E1E8F3;border-radius:8px;padding:6px 6px 6px 12px}
+  .aday h3.sat{color:var(--sat);background:#FFF5EA;border-color:#FBE6D0} .aday h3.sun{color:var(--sun);background:#FDF0F0;border-color:#F7DCDC}
+  .aday h3.today{background:#FFF9D9;border-color:#F3E7A6}
   .aday .list{display:flex;flex-direction:column;gap:8px}
 
   /* ---------- Ngăn chi tiết & form ---------- */
@@ -505,7 +506,7 @@ function renderList(){
     const evs = eventsOn(iso), w = dow(iso);
     if (!evs.length && (iso !== DATA.today || filtering())) return;
     any = true;
-    h += `<div class="aday"><h3 class="${w===6?'sat':w===0?'sun':''}">${DOW[w]}, ${ddmmyyyy(iso)} ${iso===DATA.today?'<span class="today-tag" style="background:var(--today);border-radius:4px;font-size:10px;padding:1px 6px;color:#222">HÔM NAY</span>':''}
+    h += `<div class="aday"><h3 class="${w===6?'sat':w===0?'sun':''}${iso===DATA.today?' today':''}">${DOW[w]}, ${ddmmyyyy(iso)} ${iso===DATA.today?'<span class="today-tag" style="background:var(--today);border-radius:4px;font-size:10px;padding:1px 6px;color:#222">HÔM NAY</span>':''}
       <button class="btn" style="margin-left:auto;padding:3px 9px" data-add="${iso}">＋</button></h3>
       <div class="list">${evs.map(ev=>card(ev,iso)).join('') || '<div class="empty">Chưa có lịch</div>'}</div></div>`;
   });
