@@ -221,6 +221,10 @@
   .key{display:inline-block;border:1px solid var(--line2);border-radius:5px;padding:0 5px;font-size:12px}
   .fab{display:none;position:fixed;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;width:32px;height:32px;transition:transform .2s,opacity .2s,background .2s;border-radius:50%;border:1px solid rgba(31,56,100,.18);background:rgba(255,212,0,.28);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);color:var(--navy);font-size:18px;line-height:1;font-weight:700;box-shadow:0 2px 6px rgba(16,24,40,.12);align-items:center;justify-content:center;opacity:.9}
   .fab:active,.fab:hover{background:var(--yellow);opacity:1}
+  .totop{position:fixed;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(31,56,100,.38);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 6px rgba(16,24,40,.15);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s,background .2s}
+  .totop.show{opacity:.9;transform:none;pointer-events:auto}
+  .totop:active,.totop:hover{background:var(--navy);opacity:1}
+  @media (max-width:760px){ .totop{bottom:calc(52px + env(safe-area-inset-bottom))} }
   .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;border-radius:8px;padding:10px 16px;z-index:80;display:none;max-width:90vw}
   .toast.show{display:block}
   .toast.err{background:#b3261e}
@@ -360,6 +364,7 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer"></aside>
 <button class="fab" id="fab" title="Thêm lịch">＋</button>
+<button class="totop" id="toTop" title="Lên đầu trang" aria-label="Lên đầu trang"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10l4.5-4.5 4.5 4.5"/></svg></button>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1163,7 +1168,7 @@ const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master
   {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 /* ---------- Tự cập nhật app khi có bản mới (không cần gỡ cài lại) ---------- */
-const APP_VER = '18';   // tăng cùng số trong version.json mỗi lần cập nhật app
+const APP_VER = '19';   // tăng cùng số trong version.json mỗi lần cập nhật app
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     const check = () => reg.update().catch(()=>{});
@@ -1195,6 +1200,14 @@ checkNewVersion();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkNewVersion(); });
 addEventListener('online', () => reload(true));
 reload();
+</script>
+<script>
+(function(){
+  const b = document.getElementById('toTop');
+  const upd = () => b.classList.toggle('show', window.scrollY > 400);
+  addEventListener('scroll', upd, {passive:true}); upd();
+  b.onclick = () => window.scrollTo({top:0, behavior:'smooth'});
+})();
 </script>
 </body>
 </html>

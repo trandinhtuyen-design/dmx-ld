@@ -1,6 +1,6 @@
 // Service worker DMX L&D: mở nhanh, dùng được khi mất mạng, và TỰ CẬP NHẬT khi có bản mới.
 // Giao diện luôn lấy bản mới nhất từ mạng (không dùng bộ nhớ đệm trình duyệt); chỉ khi mất mạng mới dùng bản đã lưu.
-const CACHE = 'dmxld-v18';
+const CACHE = 'dmxld-v19';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
