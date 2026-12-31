@@ -1,5 +1,5 @@
 {
-  "name": "DMX L&D · Lịch làm việc",
+  "name": "DMX L&D",
   "short_name": "DMX L&D",
   "description": "Lịch làm việc team L&D Điện Máy Xanh",
   "lang": "vi",
@@ -7,11 +7,32 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#00A1E4",
+  "background_color": "#0096D6",
   "theme_color": "#1F3864",
   "icons": [
-    { "src": "icon-192.png?v=17", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png?v=17", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "maskable-512.png?v=17", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png?v=18",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png?v=18",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-192.png?v=18",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "maskable-512.png?v=18",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
