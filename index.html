@@ -23,7 +23,7 @@
     --sat-bg:#fff6ec; --sun-bg:#fdf0f0; --today:#FFD966;
     --pt:#D32F2F; --soft:#f1f3f8; --soft2:#f6f8fc; --line2:#cfd5e1; --label:#4a5164; --title:#16203a; --accent:#1F3864;
     --out1:#fafbfd; --out2:#f3f5f9; --dk1:#fafafa; --dk2:#f3f3f3; --grp:#f8f9fc; --g1:#fff8e0; --g2:#eaf2fb; --g3:#f1f1f1;
-    --day-bg:#F3F6FB; --day-line:#E1E8F3; --sat-day:#FFF7EE; --sat-line:#FBE6D0; --sun-day:#FDF3F3; --sun-line:#F7DCDC; --today-day:#FFFBE6; --today-line:#F3E7A6; --tg:#38761D; --dmx-blue:#00A1E5; --gw:30px; --radius:10px;
+    --day-bg:#F3F6FB; --day-line:#E1E8F3; --sat-day:#FFF7EE; --sat-line:#FBE6D0; --sun-day:#FDF3F3; --sun-line:#F7DCDC; --today-day:#FFFBE6; --today-line:#F3E7A6; --hol-bg:#FFF3F3; --hol-day:#FFF1F1; --hol-line:#F6CFCF; --hol-tag:#FDE2E2; --hol-ink:#B71C1C; --tg:#38761D; --dmx-blue:#00A1E5; --gw:30px; --radius:10px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
@@ -149,6 +149,11 @@
   .aday h3{margin:0 0 8px;font-size:14px;color:var(--accent);display:flex;align-items:center;gap:8px;padding:0 0 0 4px}
   .aday h3.sat{color:var(--sat)} .aday h3.sun{color:var(--sun)}
   .aday .list{display:flex;flex-direction:column;gap:8px}
+  .hol-tag{display:inline-block;background:#fff;color:#C62828;border-radius:4px;font-size:10px;font-weight:800;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;vertical-align:middle}
+  .hol-tag.in-list{background:var(--hol-tag);color:var(--hol-ink);font-size:11px}
+  .cell.holc{background:var(--hol-bg)}
+  .aday.hol{background:var(--hol-day);border-color:var(--hol-line)}
+  .dayhead .hol-line{min-height:16px}
 
   /* ---------- Ngăn chi tiết & form ---------- */
   .scrim{position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:50;display:none}
@@ -249,7 +254,7 @@
       --out1:#141a26; --out2:#182030; --dk1:#1a2030; --dk2:#1f2637; --grp:#1b2232; --g1:#2a2614; --g2:#16243a; --g3:#222630;
       --pt:#ff7070; --tg:#7cc47f; --sat:#f0a35a; --sun:#ff6b6b;
       --sat-bg:#1d1913; --sun-bg:#1f1518;
-      --day-bg:#161d2c; --day-line:#26304a; --sat-day:#231b14; --sat-line:#3b2d1d; --sun-day:#241519; --sun-line:#3d2229; --today-day:#262311; --today-line:#4a4320;
+      --day-bg:#161d2c; --day-line:#26304a; --sat-day:#231b14; --sat-line:#3b2d1d; --sun-day:#241519; --sun-line:#3d2229; --today-day:#262311; --today-line:#4a4320; --hol-bg:#221519; --hol-day:#26161b; --hol-line:#4a2630; --hol-tag:#4a2026; --hol-ink:#ffb3b3;
     }
     .ht.on{background:#1f3a22;color:#a8dcae} .ht.off{background:#3d2a17;color:#f3c28d}
     .pill.dk{background:#262c3a}
@@ -469,6 +474,36 @@ function render(){
   else main.innerHTML = renderList();
 }
 
+
+/* ---------- Ngày lễ, Tết được nghỉ (Điều 112 Bộ luật Lao động; lịch 2027 theo Thông báo 11483/TB-BNV) ----------
+   Danh sách chính lấy từ tab "Ngày Lễ 2027" trong Sheet (sửa được); dưới đây là bản dự phòng. */
+const HOLIDAYS_DEFAULT = [
+  ['2027-01-01','Tết Dương lịch','Nghỉ hưởng nguyên lương'],
+  ['2027-02-04','Tết Nguyên đán (28 Tết)','Cơ quan nhà nước nghỉ; doanh nghiệp theo phương án của công ty'],
+  ['2027-02-05','Tết Nguyên đán (29 Tết)','Nghỉ Tết Âm lịch'],
+  ['2027-02-06','Mùng 1 Tết Đinh Mùi','Nghỉ Tết Âm lịch'],
+  ['2027-02-07','Mùng 2 Tết','Nghỉ Tết Âm lịch'],
+  ['2027-02-08','Mùng 3 Tết','Nghỉ Tết Âm lịch'],
+  ['2027-02-09','Mùng 4 Tết','Nghỉ bù (cơ quan nhà nước)'],
+  ['2027-02-10','Mùng 5 Tết','Nghỉ bù (cơ quan nhà nước)'],
+  ['2027-04-16','Giỗ Tổ Hùng Vương','10/3 Âm lịch, nghỉ hưởng nguyên lương'],
+  ['2027-04-30','Ngày Chiến thắng 30/4','Nghỉ hưởng nguyên lương'],
+  ['2027-05-01','Quốc tế Lao động 1/5','Rơi vào thứ Bảy'],
+  ['2027-05-03','Nghỉ bù 1/5','Nghỉ bù do 1/5 trùng thứ Bảy'],
+  ['2027-07-27','Ngày Tổ quốc tri ân','Ngày Thương binh, liệt sĩ, nghỉ lễ mới từ 2027'],
+  ['2027-09-02','Quốc khánh 2/9','Nghỉ hưởng nguyên lương'],
+  ['2027-09-03','Quốc khánh (liền kề)','Cơ quan nhà nước nghỉ 3/9; doanh nghiệp chọn 1/9 hoặc 3/9'],
+  ['2027-11-24','Ngày Văn hóa Việt Nam','Nghỉ hưởng nguyên lương']
+].map(([date,name,note]) => ({date,name,note}));
+function holidayOf(iso){
+  const list = (DATA && DATA.holidays && DATA.holidays.length) ? DATA.holidays : HOLIDAYS_DEFAULT;
+  return list.find(h => h.date === iso);
+}
+function holTag(iso, extra){
+  const h = holidayOf(iso);
+  return h ? `<span class="hol-tag ${extra||''}" title="${esc(h.note||'')}">🎌 ${esc(h.name)}</span>` : '';
+}
+
 function dayHead(iso, out){
   const w = dow(iso), cnt = counts(iso), today = iso === DATA.today;
   const cls = (w===6?'sat':w===0?'sun':'') + (today?' today':'') + (out?' out':'');
@@ -476,6 +511,7 @@ function dayHead(iso, out){
   return `<div class="dayhead ${cls}">
     <div class="dw">${DOW[w]}</div>
     <div class="dd">${ddmm(iso)} ${today?'<span class="today-tag">HÔM NAY</span>':''}</div>
+    ${holidayOf(iso) ? `<div class="hol-line">${holTag(iso)}</div>` : ''}
     <div class="cnt"><span>${txt||'&nbsp;'}</span><button class="add" data-add="${iso}" title="Thêm lịch ngày ${ddmm(iso)}">＋</button></div>
   </div>`;
 }
@@ -496,7 +532,7 @@ function renderMatrix(days, cls, onlyMonth){
       const w = dow(iso);
       const evs = eventsOn(iso).filter(ev => groupOf(ev) === g.key);
       const out = onlyMonth !== undefined && toD(iso).getMonth() !== onlyMonth;
-      h += `<div class="cell ${w===6?'sat':w===0?'sun':''} ${out?'out':''}" data-iso="${iso}">${evs.map(ev=>card(ev,iso)).join('') || (f ? '' : '<div class="empty">—</div>')}</div>`;
+      h += `<div class="cell ${w===6?'sat':w===0?'sun':(holidayOf(iso)?'holc':'')} ${out?'out':''}" data-iso="${iso}">${evs.map(ev=>card(ev,iso)).join('') || (f ? '' : '<div class="empty">—</div>')}</div>`;
     });
   });
   return h + '</div>';
@@ -530,11 +566,12 @@ function renderList(){
   let h = '<div class="agenda">', any = false;
   days.forEach(iso => {
     const evs = eventsOn(iso), w = dow(iso);
-    if (!evs.length && (iso !== DATA.today || filtering())) return;
+    const hol = holidayOf(iso);
+    if (!evs.length && ((iso !== DATA.today && !hol) || filtering())) return;
     any = true;
-    h += `<div class="aday ${w===6?'sat':w===0?'sun':''}${iso===DATA.today?' today':''}"><h3 class="${w===6?'sat':w===0?'sun':''}">${DOW[w]}, ${ddmmyyyy(iso)} ${iso===DATA.today?'<span class="today-tag" style="background:var(--today);border-radius:4px;font-size:10px;padding:1px 6px;color:#222">HÔM NAY</span>':''}
+    h += `<div class="aday ${w===6?'sat':w===0?'sun':''}${hol?' hol':''}${iso===DATA.today?' today':''}"><h3 class="${w===6?'sat':w===0?'sun':''}">${DOW[w]}, ${ddmmyyyy(iso)} ${iso===DATA.today?'<span class="today-tag" style="background:var(--today);border-radius:4px;font-size:10px;padding:1px 6px;color:#222">HÔM NAY</span>':''} ${holTag(iso,'in-list')}
       <button class="btn" style="margin-left:auto;padding:3px 9px" data-add="${iso}">＋</button></h3>
-      <div class="list">${evs.map(ev=>card(ev,iso)).join('') || '<div class="empty">Chưa có lịch</div>'}</div></div>`;
+      <div class="list">${evs.map(ev=>card(ev,iso)).join('') || `<div class="empty">${hol ? 'Ngày nghỉ lễ · ' + esc(hol.note||'') : 'Chưa có lịch'}</div>`}</div></div>`;
   });
   if (!any) h += '<div class="nores">Không có lịch phù hợp trong 2 tuần này.</div>';
   return h + '</div>';
@@ -1080,7 +1117,7 @@ const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master
   {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 /* ---------- Tự cập nhật app khi có bản mới (không cần gỡ cài lại) ---------- */
-const APP_VER = '9';   // tăng cùng số trong version.json mỗi lần cập nhật app
+const APP_VER = '10';   // tăng cùng số trong version.json mỗi lần cập nhật app
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     const check = () => reg.update().catch(()=>{});
