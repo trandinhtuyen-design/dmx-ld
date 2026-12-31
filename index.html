@@ -360,9 +360,19 @@ function visible(ev){
   }
   return true;
 }
+// Lớp cùng chuỗi/phạm vi (nếu trống thì cùng mã khóa, rồi cùng tên) học nhiều buổi trong ngày -> xếp liền nhau
+function classKey(ev){
+  const pv = String(ev.phamVi || '').trim().toLowerCase(), ma = String(ev.ma || '').trim().toLowerCase();
+  return pv ? 'P:' + pv : ma ? 'M:' + ma : 'N:' + String(ev.noiDung || '').trim().toLowerCase();
+}
 function eventsOn(iso){
-  return DATA.events.filter(ev => ev.start <= iso && ev.end >= iso && visible(ev))
-    .sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+  const evs = DATA.events.filter(ev => ev.start <= iso && ev.end >= iso && visible(ev));
+  const first = {};
+  evs.forEach(ev => { const k = classKey(ev), t = sortKey(ev); if (!(k in first) || t < first[k]) first[k] = t; });
+  return evs.sort((a,b) => {
+    const ka = classKey(a), kb = classKey(b);
+    return first[ka].localeCompare(first[kb]) || ka.localeCompare(kb) || sortKey(a).localeCompare(sortKey(b));
+  });
 }
 function counts(iso){
   const all = DATA.events.filter(ev => ev.start <= iso && ev.end >= iso && ev.trangThai !== 'Hủy' && ev.trangThai !== 'Nháp');
