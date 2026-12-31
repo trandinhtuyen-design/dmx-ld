@@ -19,7 +19,7 @@
 <style>
   :root{
     --navy:#1F3864; --navy-2:#2B4A80; --yellow:#FFD400; --ink:#1d2433; --muted:#6b7385;
-    --line:#e3e7ef; --bg:#f4f6fa; --card:#fff; --sat:#E69138; --sun:#CC0000;
+    --line:#e3e7ef; --bg:Canvas; --card:#fff; --sat:#E69138; --sun:#CC0000;
     --sat-bg:#fff6ec; --sun-bg:#fdf0f0; --today:#FFD966;
     --pt:#D32F2F; --soft:#f1f3f8; --soft2:#f6f8fc; --line2:#cfd5e1; --label:#4a5164; --title:#16203a; --accent:#1F3864;
     --out1:#fafbfd; --out2:#f3f5f9; --dk1:#fafafa; --dk2:#f3f3f3; --grp:#f8f9fc; --g1:#fff8e0; --g2:#eaf2fb; --g3:#f1f1f1;
@@ -244,7 +244,7 @@
   :root{color-scheme:light dark}
   @media (prefers-color-scheme: dark){
     :root{
-      --ink:#e6e9f0; --muted:#98a0b3; --line:#2c3446; --bg:#0f1420; --card:#171d2b;
+      --ink:#e6e9f0; --muted:#98a0b3; --line:#2c3446; --bg:Canvas; --card:#171d2b;
       --soft:#222a3b; --soft2:#1b2232; --line2:#3a4458; --label:#b6bdcc; --title:#eef1f7; --accent:#9db8ec;
       --out1:#141a26; --out2:#182030; --dk1:#1a2030; --dk2:#1f2637; --grp:#1b2232; --g1:#2a2614; --g2:#16243a; --g3:#222630;
       --pt:#ff7070; --tg:#7cc47f; --sat:#f0a35a; --sun:#ff6b6b;
@@ -1080,7 +1080,7 @@ const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master
   {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 /* ---------- Tự cập nhật app khi có bản mới (không cần gỡ cài lại) ---------- */
-const APP_VER = '8';   // tăng cùng số trong version.json mỗi lần cập nhật app
+const APP_VER = '9';   // tăng cùng số trong version.json mỗi lần cập nhật app
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     const check = () => reg.update().catch(()=>{});
