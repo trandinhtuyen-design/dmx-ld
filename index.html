@@ -592,14 +592,18 @@ function showDetail(row){
     ['Hình thức', esc(ev.hinhThuc) || '—'],
     ['Link', ev.link ? `<a href="${esc(ev.link)}" target="_blank" rel="noopener">${esc(ev.link)}</a>` : '—'],
     ['Ghi chú', esc(ev.ghiChu) || '—'],
-    ['Google Calendar', esc(ev.ketQua) || 'Chưa đồng bộ']
+    ['Google Calendar', esc(ev.ketQua) || 'Chưa đồng bộ'],
+    ['Người tạo', esc(ev.nguoiTao) || '—']
   ];
+  const can = ev.canEdit !== false;
   openDrawer(`<div class="dh"><h2>${esc(ev.noiDung)}</h2><button class="x" data-close>✕</button></div>
     <div class="db"><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
     <div class="df">
-      <button class="btn primary" data-edit="${ev.row}">✎ Sửa</button>
+      ${can ? `<button class="btn primary" data-edit="${ev.row}">✎ Sửa</button>
       ${ev.trangThai==='Dự kiến'?`<button class="btn ok" data-status="Đã chốt" data-r="${ev.row}">✔ Chốt lịch</button>`:''}
       <button class="btn danger" data-status="Hủy" data-r="${ev.row}">Hủy lịch</button>
+      <button class="btn danger" data-del="${ev.row}">🗑 Xóa lịch</button>`
+      : `<p class="note" style="width:100%;margin:0 0 4px">🔒 Chỉ người tạo lịch này${ev.nguoiTao ? ' (' + esc(ev.nguoiTao) + ')' : ''} hoặc Quản trị mới sửa, hủy, xóa được.</p>`}
       <a class="btn" href="${rowLink(ev.row)}" target="_blank" rel="noopener">Mở dòng trong Sheet</a>
     </div>`);
 }
@@ -868,6 +872,7 @@ const PAYLOAD = {
   getData: () => ({}), logout: () => ({}),
   saveEvent: (ev, original) => ({ev, original}),
   setStatus: (row, status, original) => ({row, status, original}),
+  deleteEvent: (row, original) => ({row, original}),
   setLogo: (dataUrl) => ({dataUrl}),
   requestCode: (email) => ({email}),
   verifyCode: (email, code) => ({email, code}),
@@ -962,7 +967,7 @@ async function reload(keepCursor){
 
 /* ======================= Sự kiện giao diện ======================= */
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-row],[data-add],[data-close],[data-edit],[data-status],[data-day],[data-loai],#saveBtn,.pick span,#viewSeg button,#fStatus button');
+  const t = e.target.closest('[data-row],[data-add],[data-close],[data-edit],[data-status],[data-del],[data-day],[data-loai],#saveBtn,.pick span,#viewSeg button,#fStatus button');
   if (!t) return;
   if (t.matches('.pick span')){ t.classList.toggle('on'); return; }
   if (t.matches('#viewSeg button')){ S.view = t.dataset.v; save_(); render(); return; }
@@ -978,6 +983,14 @@ document.addEventListener('click', async e => {
     if (t.dataset.status === 'Hủy' && !confirmInline(t)) return;
     try{ await call('setStatus', ev.row, t.dataset.status, {noiDung: ev.noiDung}); closeDrawer(); toast(t.dataset.status==='Hủy'?'Đã hủy lịch.':'Đã chốt lịch.'); reload(true); }
     catch(err){ toast(err.message, true); }
+    return;
+  }
+  if (t.dataset.del){
+    const ev = DATA.events.find(x => x.row == t.dataset.del);
+    if (!confirm('Xóa hẳn lịch "' + ev.noiDung + '"?\n\nDòng này sẽ bị xóa khỏi Sheet và lịch trên Google Calendar của mọi người cũng tự xóa theo. Không hoàn tác được.')) return;
+    t.disabled = true;
+    try{ await call('deleteEvent', ev.row, {noiDung: ev.noiDung}); closeDrawer(); toast('Đã xóa lịch.'); reload(true); }
+    catch(err){ toast(err.message, true); t.disabled = false; }
     return;
   }
   if (t.id === 'saveBtn'){
@@ -1055,6 +1068,7 @@ const DEMO_API = {
   setLogo: (url) => { DEMO.logoUrl = url; return {ok:true}; },
   logout: () => ({}),
   setStatus: (row, st) => { DEMO.events.find(e=>e.row==row).trangThai = st; return {row}; },
+  deleteEvent: (row) => { DEMO.events = DEMO.events.filter(e => e.row != row); return {row}; },
   adminList: () => ({members: JSON.parse(JSON.stringify(DEMO_MEM)), master:'trandinhtuyen@gmail.com', canGrant:true, me:'trandinhtuyen@gmail.com'}),
   adminSave: (m, orig) => { const i = orig ? DEMO_MEM.findIndex(x => (x.email || 'ten:'+x.name.toLowerCase()) === orig) : -1;
     if (DEMO_MEM.some((x,k) => k !== i && x.email === m.email)) throw new Error('Gmail này đã có trong danh sách.');
@@ -1066,7 +1080,7 @@ const DEMO_MEM = [{name:'Tuyển', email:'trandinhtuyen@gmail.com', role:'master
   {name:'An', email:'dinhbaoan1906@gmail.com', role:'member'}, {name:'Khoa', email:'', role:'member'}];
 if (DEMO_MODE) document.getElementById('demo').style.display = 'block';
 /* ---------- Tự cập nhật app khi có bản mới (không cần gỡ cài lại) ---------- */
-const APP_VER = '7';   // tăng cùng số trong version.json mỗi lần cập nhật app
+const APP_VER = '8';   // tăng cùng số trong version.json mỗi lần cập nhật app
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
   navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
     const check = () => reg.update().catch(()=>{});
